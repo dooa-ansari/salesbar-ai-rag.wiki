@@ -46,7 +46,7 @@ node_types:
 | `product` | The thing being searched. Exactly one node type must have this role. |
 | `brand` | The maker or label. |
 | `category` | A product grouping. |
-| `attribute` | What a product is made of or comes in (Material, Colour, Size, Feature). |
+| `attribute` | What a product is made of or comes in (Material, Colour, Size, Fit, Season, Feature). |
 | `restriction` | What a shopper can exclude for safety or health. |
 
 ## `relationships`
@@ -58,15 +58,15 @@ relationships:
 
 The key (`IS_MADE_BY`) is the stable name. It is stored on the edge as `key`. The `label` is the display text shown in the admin panel and stored as the edge's `relationship`. `from` and `to` must be declared node types.
 
-The clothes demo defines `IN_CATEGORY`, `IS_MADE_BY`, `IS_MADE_OF`, `COMES_IN`, `IS_AVAILABLE_IN_SIZE`, `HAS_FEATURE` and `IS_FREE_FROM`.
+The clothes demo defines `BELONGS_TO`, `IS_MADE_BY`, `MADE_OF`, `COMES_IN`, `AVAILABLE_IN`, `HAS_FIT`, `SUITED_TO`, `HAS_FEATURE` and `IS_FREE_FROM`.
 
 ## `columns`
 
 ```yaml
 columns:
-  materials: {node_type: Material, relationship: IS_MADE_OF, separator: "|", as_property: materials}
+  materials: {node_type: Material, relationship: MADE_OF, separator: "|", as_property: materials}
   free_from: {node_type: Restriction, relationship: IS_FREE_FROM, separator: "|", strip_suffix: _free}
-  sizes_in_stock: {node_type: Size, relationship: IS_AVAILABLE_IN_SIZE, separator: "|", counts: true, stock_property_prefix: stock}
+  sizes_in_stock: {node_type: Size, relationship: AVAILABLE_IN, separator: "|", counts: true, edge_property: stock}
 ```
 
 | Option | Effect |
@@ -75,8 +75,8 @@ columns:
 | `separator` | Splits a cell into several values, one edge each. |
 | `as_property` | Also writes the values onto the product as a text property of that name. This helps embeddings, which only see a node's own attributes. |
 | `strip_suffix` | Removes a suffix from the value before naming the node (`nickel_free` becomes "Nickel"). |
-| `counts` | Cell holds `label:count` pairs. Each pair becomes an integer property `<prefix> <label>`. An edge is created only when the count is above zero. |
-| `stock_property_prefix` | Prefix for the stock properties, default `stock`. |
+| `counts` | Cell holds `label:count` pairs. Each pair becomes an edge to the `label` node, including pairs with count `0`. |
+| `edge_property` | With `counts`, the name of the integer property that holds the count on each edge (`stock`). |
 
 Node display names replace `_` with a space and title-case lowercase values. Values that already contain capitals (`XL`, `EU42`) are kept as they are.
 
@@ -89,7 +89,7 @@ constraints:
   safety:
     node_types: [Material, Restriction]
   soft:
-    node_types: [Size, Colour, Brand, Feature]
+    node_types: [Size, Colour, Brand, Fit, Season, Feature]
     properties: [price]
 ```
 

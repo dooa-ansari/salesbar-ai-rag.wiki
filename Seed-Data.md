@@ -23,6 +23,8 @@ If the catalog or the CSV is missing, nothing is seeded and the backend still st
 | `brand` | Brand name |
 | `price`, `currency` | Number and currency code |
 | `colour` | One colour word |
+| `fit` | skinny, slim, regular, straight, relaxed, wide or oversized. Empty means not recorded |
+| `season` | summer, winter, spring_autumn or all_season. Empty means not recorded |
 | `materials` | Fabrics separated by `\|`. Empty means unknown |
 | `flags` | Claims such as waterproof, organic_cotton, vegan, recycled, separated by `\|` |
 | `free_from` | Safety claims such as nickel_free, latex_free, separated by `\|` |
@@ -32,7 +34,7 @@ If the catalog or the CSV is missing, nothing is seeded and the backend still st
 
 ## Resulting graph
 
-Graph name: **Clothes Catalog**, 112 nodes and 494 edges.
+Graph name: **Clothes Catalog**, 123 nodes and 597 edges.
 
 | Node type | Count | Role |
 |---|---|---|
@@ -40,6 +42,8 @@ Graph name: **Clothes Catalog**, 112 nodes and 494 edges.
 | Colour | 15 | attribute |
 | Material | 13 | attribute |
 | Size | 12 | attribute |
+| Fit | 7 | attribute |
+| Season | 4 | attribute |
 | Brand | 6 | brand |
 | Category | 4 | category |
 | Feature | 4 | attribute |
@@ -47,11 +51,13 @@ Graph name: **Clothes Catalog**, 112 nodes and 494 edges.
 
 | Relationship key | Label | Count |
 |---|---|---|
-| `IS_AVAILABLE_IN_SIZE` | is available in size | 216 |
-| `IS_MADE_OF` | is made of | 74 |
-| `IN_CATEGORY` | in category | 56 |
+| `AVAILABLE_IN` | is available in | 224 |
+| `MADE_OF` | is made of | 74 |
+| `BELONGS_TO` | belongs to | 56 |
 | `IS_MADE_BY` | is made by | 56 |
 | `COMES_IN` | comes in | 56 |
+| `SUITED_TO` | is suited to | 55 |
+| `HAS_FIT` | has fit | 40 |
 | `HAS_FEATURE` | has feature | 24 |
 | `IS_FREE_FROM` | is free from | 12 |
 
@@ -62,15 +68,18 @@ Graph name: **Clothes Catalog**, 112 nodes and 494 edges.
 | `sku` | string | The CSV `id` |
 | `price` | float | |
 | `currency` | string | |
-| `colour`, `materials`, `flags`, `free from` | string | Joined with commas; omitted when empty |
-| `stock <size>` | integer | One per size, `0` when sold out |
+| `colour`, `fit`, `season`, `materials`, `flags`, `free from` | string | Joined with commas; omitted when empty |
 | `image url`, `product url` | string | |
 
-A sold-out size keeps its `stock` property at `0` but has no size edge.
+### Stock
+
+Stock is a property of the `AVAILABLE_IN` edge from a product to a size: `stock` (integer). A sold-out size keeps its edge with `stock = 0`, so sold out is explicit. A size a product doesn't come in has no edge. Stock is not duplicated on the product node, so it is not part of the product's embedding text; search reads it live from the edge.
 
 ## Things to know
 
-- **Unknown materials.** TS14, JE14, JA14 and SH14 have no `IS_MADE_OF` edges and no `materials` property. A filter must treat missing material data as unsafe for material exclusions.
+- **Catalog id.** Every seeded node gets a `catalogId` equal to the saved graph's id, so the clothes catalog can be searched alone. See [[Backend API]].
+
+- **Unknown materials.** TS14, JE14, JA14 and SH14 have no `MADE_OF` edges and no `materials` property. A filter must treat missing material data as unsafe for material exclusions.
 - **Seeding is first-run only.** It is skipped when any saved graph exists. To reseed, clear the database or save a changed catalog under a new name.
 - **Embeddings are not generated at seed time.** After seeding, open the graph in the admin panel and run "Generate embeddings" (needs `OPENROUTER_API_KEY`) before search returns results.
 - **Layout.** Products are placed in rows of eight and attribute nodes above them by type. Use auto-arrange in the admin panel for a cleaner view.
