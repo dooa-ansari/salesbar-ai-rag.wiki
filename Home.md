@@ -7,6 +7,7 @@ Salesbar replaces the regular search bar. It shows matching results, falls back 
 - [[Catalog Definition]]: the `catalog.yaml` format
 - [[Seed Data]]: `products.csv`, how the seed graph is built, and how to load it
 - [[Backend API]]: endpoints and request/response schemas
+- [[Numeric Properties]]: typed numbers, price queries and the text-price migration
 - [[Configuration]]: environment variables, models and the vector index
 
 ## Repository layout

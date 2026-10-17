@@ -113,7 +113,7 @@ Conversion rules:
 - `integer`: accepts whole numbers and numeric strings. `12.5` and `abc` are rejected.
 - `float`: accepts numbers and numeric strings. `abc`, `nan` and `inf` are rejected.
 
-Numbers are stored as numbers in Neo4j. Graphs saved before typed properties existed have no `type` and load as `string`.
+Numbers are stored as numbers in Neo4j, and also as native `prop_<name>` node properties for Cypher comparisons; see [[Numeric Properties]]. Graphs saved before typed properties existed have no `type` and load as `string`.
 
 ### Catalog id
 
